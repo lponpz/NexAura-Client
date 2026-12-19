@@ -2,7 +2,7 @@
 
 NexAura is a Windows-focused Minecraft Bedrock client project aiming for a customizable interface, HUD, visual/resource-pack workflows, safe client utilities, and low-overhead performance diagnostics.
 
-**Current status:** Buildable C++20 core prototype with a feature registry and persistent settings module. This is **not yet a live Bedrock runtime client**: game hooks/runtime adapter, launcher, in-game UI, resource-pack integration, and performance benchmarking are not implemented yet.
+**Current status:** C++20 core prototype with persistent settings, a searchable 40-entry module catalog/state controller, unit tests, and a Windows GitHub Actions build/test workflow. Catalog entries are complete UI/configuration state modules; they are not yet live Bedrock gameplay/render hooks. This is **not yet a live Bedrock runtime client**: game hooks/runtime adapter, launcher, in-game UI, resource-pack integration, and performance benchmarking remain unimplemented.
 
 ## Implemented modules
 
@@ -36,13 +36,22 @@ Current setting keys:
 | `performance.animations` | Boolean | `false` |
 | `packs.auto_apply` | Boolean | `false` |
 
-### 3. Diagnostics Stub
+### 3. 40-Entry Module Catalog and Controller
+Files: `include/NexAura/ModuleSystem.hpp`, `src/ModuleSystem.cpp`, `tests/ModuleSystemTests.cpp`
+
+- Complete catalog metadata for 40 user-facing modules across HUD, Visuals, Performance, Resources, Controls, UI, Launcher, Tools, Privacy, and Updates.
+- Search modules by ID, display name, category, or description (case-insensitive).
+- Query module by ID, enable/disable/toggle state, count enabled modules, list categories, and reset all toggles to defaults.
+- Unknown module IDs are rejected; tests cover catalog size, lookup, toggle behavior, search, categories, and reset.
+- These entries currently provide module configuration/state management only; runtime effects are explicitly not claimed until the Bedrock adapter connects them.
+
+## 4. Diagnostics Stub
 File: `src/Diagnostics.cpp`
 
 - Lightweight core status summary.
 - Currently reports project/core readiness only; process detection, crash logs, and live-game diagnostics are still pending.
 
-### 4. Console Demo
+### 5. Console Demo
 File: `src/main.cpp`
 
 - Runs the core registry and prints the current feature list/status.
@@ -63,7 +72,7 @@ ctest --test-dir build -C Release --output-on-failure
 .\build\Release\NexAuraDemo.exe
 ```
 
-The CMake project includes separate core and settings test executables.
+The CMake project includes core, settings, and module-system test executables. GitHub Actions workflow `.github/workflows/windows-ci.yml` configures, builds, and runs tests on Windows for pushes, pull requests, and manual dispatch.
 
 ## Third-party projects and licenses
 

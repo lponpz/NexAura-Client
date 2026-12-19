@@ -43,7 +43,8 @@ ModuleSystem::ModuleSystem() : modules_{
     {"session_stats","Session Stats","Tools","Track local session duration and counters.",false,false},
     {"privacy_controls","Privacy Controls","Privacy","Manage optional local telemetry preferences.",true,true},
     {"safe_mode","Safe Mode","Privacy","Start with optional modules disabled.",false,false},
-    {"update_checker","Update Checker","Updates","Enable update-check preference.",true,true}
+    {"update_checker","Update Checker","Updates","Enable update-check preference.",true,true},
+    {"java_server_bridge","Java Server Bridge","Networking","Show Bedrock-to-Java server compatibility guidance; joining Java servers generally requires a server-side Geyser bridge and this catalog toggle does not implement protocol translation.",false,false}
 } {}
 const std::vector<ModuleInfo>& ModuleSystem::all() const noexcept { return modules_; }
 const ModuleInfo* ModuleSystem::find(const std::string& id) const noexcept {

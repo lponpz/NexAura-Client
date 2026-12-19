@@ -2,7 +2,7 @@
 
 NexAura is a Windows-focused Minecraft Bedrock client project aiming for a customizable interface, HUD, visual/resource-pack workflows, safe client utilities, and low-overhead performance diagnostics.
 
-**Current status:** C++20 core prototype with persistent settings, a searchable 40-entry module catalog/state controller, unit tests, and a Windows GitHub Actions build/test workflow. Catalog entries are complete UI/configuration state modules; they are not yet live Bedrock gameplay/render hooks. This is **not yet a live Bedrock runtime client**: game hooks/runtime adapter, launcher, in-game UI, resource-pack integration, and performance benchmarking remain unimplemented.
+**Current status:** C++20 core prototype with persistent settings, a searchable 41-entry module catalog/state controller, unit tests, and a Windows GitHub Actions build/test workflow. Catalog entries are complete UI/configuration state modules; they are not yet live Bedrock gameplay/render hooks. This is **not yet a live Bedrock runtime client**: game hooks/runtime adapter, launcher, in-game UI, resource-pack integration, and performance benchmarking remain unimplemented.
 
 ## Implemented modules
 
@@ -39,7 +39,7 @@ Current setting keys:
 ### 3. 40-Entry Module Catalog and Controller
 Files: `include/NexAura/ModuleSystem.hpp`, `src/ModuleSystem.cpp`, `tests/ModuleSystemTests.cpp`
 
-The catalog currently contains these **40 modules**:
+The catalog currently contains these **41 modules**:
 
 #### HUD (8)
 1. **HUD Layout** (`hud_layout`) — manage overlay layout state.
@@ -100,6 +100,9 @@ The catalog currently contains these **40 modules**:
 
 #### Updates (1)
 40. **Update Checker** (`update_checker`) — update-check preference.
+
+#### Networking (1)
+41. **Java Server Bridge** (`java_server_bridge`) — compatibility guidance/status for Bedrock players joining Java servers through a server-side Geyser bridge. This is a catalog toggle only; NexAura does not yet implement protocol translation or direct Java-server joining.
 
 #### Module controller capabilities
 - Search by module ID, name, category, or description (case-insensitive).

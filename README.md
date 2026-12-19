@@ -2,7 +2,7 @@
 
 NexAura is a Windows-focused Minecraft Bedrock client project aiming for a customizable interface, HUD, visual/resource-pack workflows, safe client utilities, and low-overhead performance diagnostics.
 
-**Current status:** C++20 core prototype with persistent settings, a searchable 41-entry module catalog/state controller, unit tests, and a Windows GitHub Actions build/test workflow. Catalog entries are complete UI/configuration state modules; they are not yet live Bedrock gameplay/render hooks. This is **not yet a live Bedrock runtime client**: game hooks/runtime adapter, launcher, in-game UI, resource-pack integration, and performance benchmarking remain unimplemented.
+**Current status:** C++20 core prototype with persistent settings, a searchable 91-entry module catalog/state controller, unit tests, and a Windows GitHub Actions build/test workflow. Catalog entries are complete UI/configuration state modules; they are not yet live Bedrock gameplay/render hooks. This is **not yet a live Bedrock runtime client**: game hooks/runtime adapter, launcher, in-game UI, resource-pack integration, and performance benchmarking remain unimplemented.
 
 ## Implemented modules
 
@@ -36,10 +36,10 @@ Current setting keys:
 | `performance.animations` | Boolean | `false` |
 | `packs.auto_apply` | Boolean | `false` |
 
-### 3. 40-Entry Module Catalog and Controller
+### 3. 91-Entry Module Catalog and Controller
 Files: `include/NexAura/ModuleSystem.hpp`, `src/ModuleSystem.cpp`, `tests/ModuleSystemTests.cpp`
 
-The catalog currently contains these **41 modules**:
+The catalog currently contains these **91 modules** (the first 41 are listed above; the 50 additions are grouped below):
 
 #### HUD (8)
 1. **HUD Layout** (`hud_layout`) — manage overlay layout state.
@@ -104,14 +104,36 @@ The catalog currently contains these **41 modules**:
 #### Networking (1)
 41. **Java Server Bridge** (`java_server_bridge`) — compatibility guidance/status for Bedrock players joining Java servers through a server-side Geyser bridge. This is a catalog toggle only; NexAura does not yet implement protocol translation or direct Java-server joining.
 
+
+#### Added 50 catalog modules (42–91)
+
+These additions are implemented as searchable, toggleable module metadata/state entries in the C++ controller. They are **not yet live Bedrock rendering, gameplay, networking, launcher, or pack features**; their descriptions explicitly mark preferences and future integration where applicable.
+
+**Visuals (5):** Crosshair Color, Screen Effects Preset, Visual Profile Switcher, Particle Preference, Sky Theme Preference.
+
+**HUD (7):** FPS Graph Preference, Ping Display Preference, Clock Display, Session Timer, Compact HUD Preset, HUD Color Profile, Screen Safe Area.
+
+**UI (8):** Chat Scale Preference, Menu Animation Preference, Font Profile, Sound Notifications, Colorblind Palette, Reduced Motion, Language Selector, Tooltip Control.
+
+**Launcher (11):** Memory Profile, Game Directory Profile, Quick Launch Preference, Launcher File Check, News Panel, Account Profile Manager (profile slots only; no credential storage), Download Queue Preference, Repair Tool Preference, Install Status Panel, Startup Behavior.
+
+**Resources (8):** Pack Sorting, Pack Favorites, Pack Conflict Report Preference, Pack Size Filter, Pack Search, Recent Packs Preference, Pack Thumbnail View, Pack Metadata Panel, Safe Pack Mode.
+
+**Profiles (5):** Profile Sync Preference (no cloud service), Profile Slots, Profile Auto Save, Profile Change Log Preference, Profile Export Format.
+
+**Networking (6):** Network Status Panel, Server Favorites Preference, Server Ping Test Preference, Connection Retry Policy, Geyser Compatibility Check Preference, Offline Mode Notice.
+
+**Privacy (2):** Telemetry Opt Out Preference, Credential Safety Notice.
+
 #### Module controller capabilities
+
 - Search by module ID, name, category, or description (case-insensitive).
 - Find a module by ID and inspect its metadata and enabled state.
 - Enable, disable, or toggle module state; unknown IDs are rejected.
 - Count enabled modules, list available categories, and reset all states to defaults.
 - Unit tests cover catalog count, lookup, toggling, search, categories, and reset.
 
-**Implementation scope:** These 40 are implemented catalog entries and functional state/configuration controls. They are not yet live Bedrock gameplay/render hooks, and a listed preference does not imply the underlying in-game effect has been connected.
+**Implementation scope:** These 91 are implemented catalog entries and functional state/configuration controls. They are not yet live Bedrock gameplay/render hooks, and a listed preference does not imply the underlying in-game effect has been connected.
 ## 4. Diagnostics Stub
 File: `src/Diagnostics.cpp`
 

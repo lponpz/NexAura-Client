@@ -1,13 +1,86 @@
-#include "NexAura/ClientCore.hpp"
+#include "NexAura/Settings.hpp"
+#include <charconv>
 #include <fstream>
-#include <string>
+#include <system_error>
 
 namespace nex {
-// Simple portable key=value settings file helper, intentionally dependency-free.
-bool saveSetting(const std::filesystem::path& file, const std::string& key, const std::string& value) {
-    std::ofstream out(file, std::ios::app);
-    if (!out) return false;
-    out << key << "=" << value << "\n";
-    return static_cast<bool>(out);
+const std::map<std::string, Settings::Rule>& Settings::schema() {
+    static const std::map<std::string, Rule> rules{
+        {"hud.enabled", {Type::Boolean, "true", 0, 1}},
+        {"hud.fps_counter", {Type::Boolean, "true", 0, 1}},
+        {"visuals.low_effects", {Type::Boolean, "true", 0, 1}},
+        {"visuals.custom_theme", {Type::String, "NexAuraDark", 0, 0}},
+        {"performance.target_fps", {Type::Integer, "60", 30, 240}},
+        {"performance.animations", {Type::Boolean, "false", 0, 1}},
+        {"packs.auto_apply", {Type::Boolean, "false", 0, 1}}
+    };
+    return rules;
+}
+Settings::Settings() { resetDefaults(); }
+void Settings::resetDefaults() {
+    values_.clear();
+    for (const auto& [key, rule] : schema()) values_[key] = rule.fallback;
+}
+bool Settings::validString(const std::string& value) {
+    return value.find_first_of("\r\n=") == std::string::npos && value.size() <= 128;
+}
+bool Settings::contains(const std::string& key) const { return values_.contains(key); }
+const std::map<std::string, std::string>& Settings::values() const noexcept { return values_; }
+bool Settings::getBool(const std::string& key) const {
+    auto it = values_.find(key); return it != values_.end() && it->second == "true";
+}
+int Settings::getInt(const std::string& key) const {
+    auto it = values_.find(key); if (it == values_.end()) return 0;
+    int value = 0; auto [ptr, ec] = std::from_chars(it->second.data(), it->second.data()+it->second.size(), value);
+    return ec == std::errc{} && ptr == it->second.data()+it->second.size() ? value : 0;
+}
+std::string Settings::getString(const std::string& key) const {
+    auto it = values_.find(key); return it == values_.end() ? std::string{} : it->second;
+}
+bool Settings::setBool(const std::string& key, bool value) {
+    auto it = schema().find(key); if (it == schema().end() || it->second.type != Type::Boolean) return false;
+    values_[key] = value ? "true" : "false"; return true;
+}
+bool Settings::setInt(const std::string& key, int value) {
+    auto it = schema().find(key); if (it == schema().end() || it->second.type != Type::Integer || value < it->second.min || value > it->second.max) return false;
+    values_[key] = std::to_string(value); return true;
+}
+bool Settings::setString(const std::string& key, const std::string& value) {
+    auto it = schema().find(key); if (it == schema().end() || it->second.type != Type::String || !validString(value)) return false;
+    values_[key] = value; return true;
+}
+bool Settings::load(const std::filesystem::path& file) {
+    std::ifstream in(file); if (!in) return false;
+    Settings candidate; std::string line;
+    while (std::getline(in, line)) {
+        if (line.empty() || line[0] == '#' || line[0] == ';') continue;
+        const auto split = line.find('='); if (split == std::string::npos) continue;
+        const auto key = line.substr(0, split), value = line.substr(split + 1);
+        const auto rule = schema().find(key); if (rule == schema().end()) continue;
+        switch (rule->second.type) {
+        case Type::Boolean: if (value == "true" || value == "false") candidate.values_[key] = value; break;
+        case Type::Integer: {
+            int number{}; auto [ptr, ec] = std::from_chars(value.data(), value.data()+value.size(), number);
+            if (ec == std::errc{} && ptr == value.data()+value.size() && number >= rule->second.min && number <= rule->second.max) candidate.values_[key] = value;
+            break;
+        }
+        case Type::String: if (validString(value)) candidate.values_[key] = value; break;
+        }
+    }
+    if (in.bad()) return false;
+    values_ = std::move(candidate.values_); return true;
+}
+bool Settings::save(const std::filesystem::path& file) const {
+    std::error_code ec; if (!file.parent_path().empty()) std::filesystem::create_directories(file.parent_path(), ec);
+    if (ec) return false;
+    auto temp = file; temp += ".tmp";
+    { std::ofstream out(temp, std::ios::trunc); if (!out) return false;
+      out << "# NexAura settings - unknown keys are ignored\n";
+      for (const auto& [key, value] : values_) out << key << '=' << value << '\n';
+      out.flush(); if (!out) { std::filesystem::remove(temp, ec); return false; } }
+    std::filesystem::rename(temp, file, ec);
+    if (ec) { std::filesystem::remove(file, ec); ec.clear(); std::filesystem::rename(temp, file, ec); }
+    if (ec) { std::filesystem::remove(temp, ec); return false; }
+    return true;
 }
 }

@@ -109,7 +109,7 @@ The catalog currently contains these **91 modules** (the first 41 are listed abo
 
 These additions are implemented as searchable, toggleable module metadata/state entries in the C++ controller. They are **not yet live Bedrock rendering, gameplay, networking, launcher, or pack features**; their descriptions explicitly mark preferences and future integration where applicable.
 
-**Visuals (5):** Crosshair Color, Screen Effects Preset, Visual Profile Switcher, Particle Preference, Sky Theme Preference.
+**Visuals (3):** Crosshair Color, Particle Preference, Sky Theme Preference.
 
 **HUD (7):** FPS Graph Preference, Ping Display Preference, Clock Display, Session Timer, Compact HUD Preset, HUD Color Profile, Screen Safe Area.
 

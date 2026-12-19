@@ -39,12 +39,76 @@ Current setting keys:
 ### 3. 40-Entry Module Catalog and Controller
 Files: `include/NexAura/ModuleSystem.hpp`, `src/ModuleSystem.cpp`, `tests/ModuleSystemTests.cpp`
 
-- Complete catalog metadata for 40 user-facing modules across HUD, Visuals, Performance, Resources, Controls, UI, Launcher, Tools, Privacy, and Updates.
-- Search modules by ID, display name, category, or description (case-insensitive).
-- Query module by ID, enable/disable/toggle state, count enabled modules, list categories, and reset all toggles to defaults.
-- Unknown module IDs are rejected; tests cover catalog size, lookup, toggle behavior, search, categories, and reset.
-- These entries currently provide module configuration/state management only; runtime effects are explicitly not claimed until the Bedrock adapter connects them.
+The catalog currently contains these **40 modules**:
 
+#### HUD (8)
+1. **HUD Layout** (`hud_layout`) — manage overlay layout state.
+2. **FPS Display** (`fps_display`) — FPS readout preference.
+3. **Coordinates** (`coordinates`) — coordinate overlay preference.
+4. **Keystrokes** (`keystrokes`) — key-input display preference.
+5. **CPS Counter** (`cps_counter`) — clicks-per-second display preference.
+6. **Armor Status** (`armor_status`) — armor overlay preference.
+7. **Health Status** (`health_status`) — health overlay preference.
+8. **Durability Status** (`durability_status`) — held-item durability overlay preference.
+
+#### Visuals (3)
+9. **Crosshair Style** (`crosshair_style`) — custom crosshair presentation setting.
+10. **Theme Manager** (`theme_manager`) — custom theme selection setting.
+11. **Color Profiles** (`color_profiles`) — saved UI color profile setting.
+
+#### Performance (5)
+12. **Low Effects Mode** (`low_effects`) — reduced visual effects preference.
+13. **Frame Limit** (`frame_limit`) — configurable frame cap preference.
+14. **Background Pause** (`background_pause`) — pause client-side animation when unfocused.
+15. **Animation Control** (`animation_control`) — optional UI animation setting.
+
+#### Resources (5)
+16. **Resource Pack Manager** (`resource_pack_manager`) — local pack management preference.
+17. **Pack Profiles** (`pack_profiles`) — saved resource pack profile setting.
+18. **Pack Validation** (`pack_validation`) — pack validation preference.
+19. **Pack Preview** (`pack_preview`) — pack preview preference.
+20. **Texture Scaling** (`texture_scaling`) — texture scaling preference.
+
+#### Controls (4)
+21. **Keybind Manager** (`keybind_manager`) — configurable keybind settings.
+22. **Mouse Settings** (`mouse_settings`) — mouse sensitivity preference.
+23. **Input Profiles** (`input_profiles`) — saved input profile selection.
+24. **Toggle Keys** (`toggle_keys`) — feature-toggle key preferences.
+
+#### UI (4)
+25. **Accessibility** (`accessibility`) — accessibility option state.
+26. **UI Scale** (`ui_scale`) — interface scale preference.
+27. **Notifications** (`notifications`) — client notification preference.
+28. **Compact Mode** (`compact_mode`) — compact panel and spacing preference.
+
+#### Launcher (3)
+29. **Launcher Profiles** (`launcher_profiles`) — launch profile management setting.
+30. **Launch Arguments** (`launch_arguments`) — argument preset setting.
+31. **Version Selector** (`version_selector`) — supported game version selection setting.
+
+#### Tools (6)
+32. **Log Viewer** (`log_viewer`) — local log viewer setting.
+33. **Diagnostics** (`diagnostics`) — diagnostics view preference.
+34. **Crash Reports** (`crash_reports`) — local crash report workflow preference.
+35. **Config Backup** (`config_backup`) — configuration backup setting.
+36. **Config Import/Export** (`config_import_export`) — settings profile transfer setting.
+37. **Session Stats** (`session_stats`) — local session counters preference.
+
+#### Privacy (2)
+38. **Privacy Controls** (`privacy_controls`) — optional local telemetry preferences.
+39. **Safe Mode** (`safe_mode`) — start with optional modules disabled preference.
+
+#### Updates (1)
+40. **Update Checker** (`update_checker`) — update-check preference.
+
+#### Module controller capabilities
+- Search by module ID, name, category, or description (case-insensitive).
+- Find a module by ID and inspect its metadata and enabled state.
+- Enable, disable, or toggle module state; unknown IDs are rejected.
+- Count enabled modules, list available categories, and reset all states to defaults.
+- Unit tests cover catalog count, lookup, toggling, search, categories, and reset.
+
+**Implementation scope:** These 40 are implemented catalog entries and functional state/configuration controls. They are not yet live Bedrock gameplay/render hooks, and a listed preference does not imply the underlying in-game effect has been connected.
 ## 4. Diagnostics Stub
 File: `src/Diagnostics.cpp`
 

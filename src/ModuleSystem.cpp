@@ -46,8 +46,6 @@ ModuleSystem::ModuleSystem() : modules_{
     {"update_checker","Update Checker","Updates","Enable update-check preference.",true,true},
     {"java_server_bridge","Java Server Bridge","Networking","Show Bedrock-to-Java server compatibility guidance; joining Java servers generally requires a server-side Geyser bridge and this catalog toggle does not implement protocol translation.",false,false},
 {"crosshair_color","Crosshair Color","Visuals","Store a selectable crosshair color value in module settings; no live render hook yet.",false,false},
-    {"screen_effects","Screen Effects Preset","Visuals","Choose a saved screen-effect preset for future runtime integration.",false,false},
-    {"visual_profile_switcher","Visual Profile Switcher","Visuals","Select and track a named visual profile in client state.",false,false},
     {"particle_preference","Particle Preference","Visuals","Save a preferred particle display level for runtime integration.",false,false},
     {"sky_theme","Sky Theme Preference","Visuals","Save a sky appearance preset; Bedrock rendering is not altered yet.",false,false},
     {"fps_graph","FPS Graph Preference","HUD","Enable the preference for a future live frame-time graph.",false,false},

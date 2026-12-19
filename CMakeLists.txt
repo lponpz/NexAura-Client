@@ -1,10 +1,15 @@
 cmake_minimum_required(VERSION 3.20)
-project(NexAuraClient VERSION 0.1.0 LANGUAGES CXX)
+project(NexAuraClient VERSION 0.2.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_library(NexAuraCore src/ClientCore.cpp src/Settings.cpp src/Diagnostics.cpp)
+add_library(NexAuraCore
+  src/ClientCore.cpp
+  src/Settings.cpp
+  src/Diagnostics.cpp
+  src/ModuleSystem.cpp
+)
 target_include_directories(NexAuraCore PUBLIC include)
 if(MSVC)
   target_compile_options(NexAuraCore PRIVATE /W4 /permissive-)
@@ -22,4 +27,7 @@ if(BUILD_TESTING)
   add_executable(NexAuraSettingsTests tests/SettingsTests.cpp)
   target_link_libraries(NexAuraSettingsTests PRIVATE NexAuraCore)
   add_test(NAME NexAuraSettingsTests COMMAND NexAuraSettingsTests)
+  add_executable(NexAuraModuleSystemTests tests/ModuleSystemTests.cpp)
+  target_link_libraries(NexAuraModuleSystemTests PRIVATE NexAuraCore)
+  add_test(NAME NexAuraModuleSystemTests COMMAND NexAuraModuleSystemTests)
 endif()

@@ -26,7 +26,20 @@ void Settings::resetDefaults() {
 bool Settings::validString(const std::string& value) {
     return value.find_first_of("\r\n=") == std::string::npos && value.size() <= 128;
 }
-bool Settings::contains(const std::string& key) const { return values_.contains(key); }\nbool Settings::setPath(const std::string& key, const std::filesystem::path& value) {\n    const auto it = schema().find(key); if (it == schema().end() || it->second.type != Type::String) return false;\n    const auto text = value.u8string();\n    std::string utf8(reinterpret_cast<const char*>(text.data()), text.size());\n    if (!validString(utf8)) return false; values_[key] = utf8; return true;\n}\nstd::filesystem::path Settings::getPath(const std::string& key) const { return std::filesystem::u8path(getString(key)); }
+bool Settings::contains(const std::string& key) const { return values_.contains(key); }
+bool Settings::setPath(const std::string& key, const std::filesystem::path& value) {
+    const auto it = schema().find(key);
+    if (it == schema().end() || it->second.type != Type::String) return false;
+    const auto text = value.u8string();
+    std::string utf8(reinterpret_cast<const char*>(text.data()), text.size());
+    if (!validString(utf8)) return false;
+    values_[key] = utf8;
+    return true;
+}
+std::filesystem::path Settings::getPath(const std::string& key) const {
+    return std::filesystem::u8path(getString(key));
+}
+const std::map<std::string, std::string>& Settings::values() const noexcept { return values_; }(const std::string& key, const std::filesystem::path& value) {\n    const auto it = schema().find(key); if (it == schema().end() || it->second.type != Type::String) return false;\n    const auto text = value.u8string();\n    std::string utf8(reinterpret_cast<const char*>(text.data()), text.size());\n    if (!validString(utf8)) return false; values_[key] = utf8; return true;\n}\nstd::filesystem::path Settings::getPath(const std::string& key) const { return std::filesystem::u8path(getString(key)); }
 const std::map<std::string, std::string>& Settings::values() const noexcept { return values_; }
 bool Settings::getBool(const std::string& key) const {
     auto it = values_.find(key); return it != values_.end() && it->second == "true";

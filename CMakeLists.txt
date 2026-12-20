@@ -26,7 +26,7 @@ if(WIN32)
   target_link_libraries(NexAuraSetup PRIVATE NexAuraCore user32 gdi32 shell32 ole32)
   target_compile_definitions(NexAuraSetup PRIVATE UNICODE _UNICODE)
   add_executable(NexAuraLauncher WIN32 src/LauncherWin32.cpp)
-  target_link_libraries(NexAuraLauncher PRIVATE NexAuraCore user32 gdi32)
+  target_link_libraries(NexAuraLauncher PRIVATE NexAuraCore user32 gdi32 shell32 ole32)
   target_compile_definitions(NexAuraLauncher PRIVATE UNICODE _UNICODE)
 endif()
 

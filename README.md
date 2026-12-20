@@ -4,7 +4,7 @@ NexAura is a Windows-focused Minecraft Bedrock client project aiming for a custo
 
 **Current status:** C++20 core prototype with persistent settings, a searchable 91-entry module catalog/state controller, unit tests, a Windows GitHub Actions build/test workflow, and a first native Windows settings launcher. Catalog entries are not automatically live Bedrock gameplay/render hooks. This is **not yet a live Bedrock runtime client**: game hooks/runtime adapter, in-game UI, resource-pack integration, and real performance benchmarking remain unimplemented.
 
-## Functional Windows Settings Launcher (new)
+## Windows Setup Wizard (new)\n\nFile: `src/SetupWizardWin32.cpp`\n\n- Native Windows folder-picker wizard with separate NexAura install folder and Minecraft Bedrock data folder selections.\n- Checks that both locations are chosen and the Minecraft path exists; warns if the selected folder does not resemble a Bedrock data folder.\n- Saves both paths in the NexAura settings file (`paths.install_dir` and `paths.minecraft_dir`).\n- Saves configuration only; it does not install files into or modify Minecraft.\n- CMake builds `NexAuraSetup.exe` on Windows.\n\n## Functional Windows Settings Launcher
 
 File: `src/LauncherWin32.cpp`
 
@@ -88,7 +88,7 @@ cmake -S . -B build
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 .\\build\\Release\\NexAuraDemo.exe
-.\\build\\Release\\NexAuraLauncher.exe
+ .\\build\\Release\\NexAuraSetup.exe\n.\\build\\Release\\NexAuraLauncher.exe
 ```
 
 The CMake project includes core, settings, and module-system test executables. GitHub Actions workflow `.github/workflows/windows-ci.yml` configures, builds, and runs tests on Windows for pushes, pull requests, and manual dispatch.
@@ -111,7 +111,7 @@ Preserve upstream copyright, attribution, license notices, and applicable source
 - [x] C++20 core and feature registry
 - [x] Typed settings, validation, persistence, and unit tests
 - [x] Basic diagnostics summary
-- [x] Native Windows settings launcher (preferences persist locally)
+- [x] Native Windows settings launcher (preferences persist locally)\n- [x] Setup wizard with install and Minecraft folder selection
 - [ ] Settings UI and visual theme engine inside Minecraft
 - [ ] HUD layout/rendering module
 - [ ] Resource-pack discovery, preview, and safe apply workflow

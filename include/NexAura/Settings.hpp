@@ -18,6 +18,8 @@ public:
     bool setInt(const std::string& key, int value);
     bool setString(const std::string& key, const std::string& value);
     bool contains(const std::string& key) const;
+    bool setPath(const std::string& key, const std::filesystem::path& value);
+    std::filesystem::path getPath(const std::string& key) const;
     const std::map<std::string, std::string>& values() const noexcept;
 private:
     enum class Type { Boolean, Integer, String };

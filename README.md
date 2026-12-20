@@ -20,7 +20,7 @@ File: `src/LauncherWin32.cpp`
 
 - Native Windows desktop settings window built with Win32 controls (no additional UI framework).
 - Reads and writes the existing validated NexAura settings file at `%APPDATA%\\NexAura\\settings.ini` (falls back to a local config path if APPDATA is unavailable).
-- Provides working controls for HUD enabled, FPS-counter preference, low-effects preference, animation preference, pack auto-apply preference, and FPS cap.
+- Provides working controls for HUD enabled, FPS-counter preference, low-effects preference, animation preference, pack auto-apply preference, and FPS cap.\n- Includes a native folder picker and resource-pack scan report using the existing scanner; it lists discovered .mcpack/.mcaddon/.mcworld/.zip files and manifest folders without installing or altering them.\n- Uses ordinary Win32 controls and performs no game rendering or GPU-heavy animation; launcher resource use is expected to be light, but no formal GPU/RAM benchmark has yet been run.
 - Save validates FPS cap to 30–240 and persists using the existing settings module.
 - Reset Defaults restores values in the window; user can click Save to persist them.
 - CMake builds this target on Windows as `NexAuraLauncher.exe`.

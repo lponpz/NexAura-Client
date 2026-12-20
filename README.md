@@ -2,9 +2,19 @@
 
 NexAura is a Windows-focused Minecraft Bedrock client project aiming for a customizable interface, HUD, visual/resource-pack workflows, safe client utilities, and low-overhead performance diagnostics.
 
-**Current status:** C++20 core prototype with persistent settings, a searchable 91-entry module catalog/state controller, unit tests, a Windows GitHub Actions build/test workflow, and a first native Windows settings launcher. Catalog entries are not automatically live Bedrock gameplay/render hooks. This is **not yet a live Bedrock runtime client**: game hooks/runtime adapter, in-game UI, resource-pack integration, and real performance benchmarking remain unimplemented.
+**Current status:** C++20 core prototype with persistent settings, a searchable 91-entry module catalog/state controller, unit tests, a Windows GitHub Actions build/test workflow, a first native Windows settings launcher, a setup-path wizard, and a cross-platform resource-pack discovery utility. Catalog entries are not automatically live Bedrock gameplay/render hooks. This is **not yet a live Bedrock runtime client**: game hooks/runtime adapter, in-game UI, resource-pack activation, and real performance benchmarking remain unimplemented.
 
-## Windows Setup Wizard (new)\n\nFile: `src/SetupWizardWin32.cpp`\n\n- Native Windows folder-picker wizard with separate NexAura install folder and Minecraft Bedrock data folder selections.\n- Checks that both locations are chosen and the Minecraft path exists; warns if the selected folder does not resemble a Bedrock data folder.\n- Saves both paths in the NexAura settings file (`paths.install_dir` and `paths.minecraft_dir`).\n- Saves configuration only; it does not install files into or modify Minecraft.\n- CMake builds `NexAuraSetup.exe` on Windows.\n\n## Functional Windows Settings Launcher
+## Windows Setup Wizard
+
+File: `src/SetupWizardWin32.cpp`
+
+- Native Windows folder-picker wizard with separate NexAura install folder and Minecraft Bedrock data folder selections.
+- Checks that both locations are chosen and the Minecraft path exists; warns if the selected folder does not resemble a Bedrock data folder.
+- Saves both paths in the NexAura settings file (`paths.install_dir` and `paths.minecraft_dir`).
+- Saves configuration only; it does not install files into or modify Minecraft.
+- CMake builds `NexAuraSetup.exe` on Windows.
+
+## Functional Windows Settings Launcher
 
 File: `src/LauncherWin32.cpp`
 
@@ -16,6 +26,16 @@ File: `src/LauncherWin32.cpp`
 - CMake builds this target on Windows as `NexAuraLauncher.exe`.
 
 **Scope note:** This launcher edits client preferences only. It does not inject into Minecraft or apply these settings to the running game yet.
+
+## Resource Pack Discovery
+
+Files: `include/NexAura/ResourcePackScanner.hpp`, `src/ResourcePackScanner.cpp`, `tests/ResourcePackScannerTests.cpp`
+
+- Scans a user-selected folder for `.mcpack`, `.mcaddon`, `.mcworld`, and `.zip` packages.
+- Detects unpacked pack folders by checking for a `manifest.json`.
+- Returns sorted pack entries with filename/folder display labels and packaged-vs-folder metadata.
+- Includes a unit test using temporary test files.
+- Safe discovery only: it does not extract packages, install packs, or change Minecraft files.
 
 ## Implemented modules
 
@@ -88,10 +108,11 @@ cmake -S . -B build
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 .\\build\\Release\\NexAuraDemo.exe
- .\\build\\Release\\NexAuraSetup.exe\n.\\build\\Release\\NexAuraLauncher.exe
+.\\build\\Release\\NexAuraSetup.exe
+.\\build\\Release\\NexAuraLauncher.exe
 ```
 
-The CMake project includes core, settings, and module-system test executables. GitHub Actions workflow `.github/workflows/windows-ci.yml` configures, builds, and runs tests on Windows for pushes, pull requests, and manual dispatch.
+The CMake project includes core, settings, module-system, and resource-pack-scanner test executables. GitHub Actions workflow `.github/workflows/windows-ci.yml` configures, builds, and runs tests on Windows for pushes, pull requests, and manual dispatch.
 
 ## Third-party projects and licenses
 
@@ -111,10 +132,12 @@ Preserve upstream copyright, attribution, license notices, and applicable source
 - [x] C++20 core and feature registry
 - [x] Typed settings, validation, persistence, and unit tests
 - [x] Basic diagnostics summary
-- [x] Native Windows settings launcher (preferences persist locally)\n- [x] Setup wizard with install and Minecraft folder selection
+- [x] Native Windows settings launcher (preferences persist locally)
+- [x] Setup wizard with install and Minecraft folder selection
+- [x] Resource pack file/folder discovery utility and unit test
+- [ ] Resource pack preview and actual safe apply workflow
 - [ ] Settings UI and visual theme engine inside Minecraft
 - [ ] HUD layout/rendering module
-- [ ] Resource-pack discovery, preview, and safe apply workflow
 - [ ] Windows launcher and Bedrock installation/version detection
 - [ ] Runtime adapter and compatibility checks
 - [ ] Performance options with repeatable benchmarks on low-end hardware

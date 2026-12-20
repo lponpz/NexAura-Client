@@ -9,6 +9,7 @@ add_library(NexAuraCore
   src/Settings.cpp
   src/Diagnostics.cpp
   src/ModuleSystem.cpp
+  src/ResourcePackScanner.cpp
 )
 target_include_directories(NexAuraCore PUBLIC include)
 if(MSVC)
@@ -21,7 +22,10 @@ add_executable(NexAuraDemo src/main.cpp)
 target_link_libraries(NexAuraDemo PRIVATE NexAuraCore)
 
 if(WIN32)
-  add_executable(NexAuraSetup WIN32 src/SetupWizardWin32.cpp)\n  target_link_libraries(NexAuraSetup PRIVATE NexAuraCore user32 gdi32 shell32 ole32)\n  target_compile_definitions(NexAuraSetup PRIVATE UNICODE _UNICODE)\n  add_executable(NexAuraLauncher WIN32 src/LauncherWin32.cpp)
+  add_executable(NexAuraSetup WIN32 src/SetupWizardWin32.cpp)
+  target_link_libraries(NexAuraSetup PRIVATE NexAuraCore user32 gdi32 shell32 ole32)
+  target_compile_definitions(NexAuraSetup PRIVATE UNICODE _UNICODE)
+  add_executable(NexAuraLauncher WIN32 src/LauncherWin32.cpp)
   target_link_libraries(NexAuraLauncher PRIVATE NexAuraCore user32 gdi32)
   target_compile_definitions(NexAuraLauncher PRIVATE UNICODE _UNICODE)
 endif()
@@ -37,4 +41,7 @@ if(BUILD_TESTING)
   add_executable(NexAuraModuleSystemTests tests/ModuleSystemTests.cpp)
   target_link_libraries(NexAuraModuleSystemTests PRIVATE NexAuraCore)
   add_test(NAME NexAuraModuleSystemTests COMMAND NexAuraModuleSystemTests)
+  add_executable(NexAuraResourcePackScannerTests tests/ResourcePackScannerTests.cpp)
+  target_link_libraries(NexAuraResourcePackScannerTests PRIVATE NexAuraCore)
+  add_test(NAME NexAuraResourcePackScannerTests COMMAND NexAuraResourcePackScannerTests)
 endif()

@@ -1,146 +1,211 @@
-# NexAura Client
+# Latite Client
 
-NexAura is a Windows-focused Minecraft Bedrock client project aiming for a customizable interface, HUD, visual/resource-pack workflows, safe client utilities, and low-overhead performance diagnostics.
+[![Discord](https://img.shields.io/discord/885656043521179680)](https://discord.gg/GpV3w5tyBs)
+[![GitHub release](https://img.shields.io/github/v/release/LatiteClient/Latite)](https://github.com/LatiteClient/Latite/releases/latest)
+[![Crowdin](https://badges.crowdin.net/LatiteClient/localized.svg)](https://crowdin.com/project/LatiteClient)
+[![Latite Nightly](https://github.com/LatiteClient/Latite/actions/workflows/nightly-build.yml/badge.svg)](https://github.com/LatiteClient/Latite/actions/workflows/nightly-build.yml)
 
-**Current status:** C++20 core prototype with persistent settings, a searchable 91-entry module catalog/state controller, unit tests, a Windows GitHub Actions build/test workflow, a first native Windows settings launcher, a setup-path wizard, and a cross-platform resource-pack discovery utility. Catalog entries are not automatically live Bedrock gameplay/render hooks. This is **not yet a live Bedrock runtime client**: game hooks/runtime adapter, in-game UI, resource-pack activation, and real performance benchmarking remain unimplemented.
+**Latite Client** is a legitimate DLL modification for Minecraft Windows 10/11 Edition featuring a clean UI, 30+ customizable mods, and a powerful plugin system.
 
-## Windows Setup Wizard
+![Image of Latite Client mod menu](https://github.com/user-attachments/assets/86ce2fea-af96-4264-93e1-040545912636)
 
-File: `src/SetupWizardWin32.cpp`
+## Features
 
-- Native Windows folder-picker wizard with separate NexAura install folder and Minecraft Bedrock data folder selections.
-- Checks that both locations are chosen and the Minecraft path exists; warns if the selected folder does not resemble a Bedrock data folder.
-- Saves both paths in the NexAura settings file (`paths.install_dir` and `paths.minecraft_dir`).
-- Saves configuration only; it does not install files into or modify Minecraft.
-- CMake builds `NexAuraSetup.exe` on Windows.
+- **Clean Interface**: Intuitive UI with search and filtering
+- **30+ Mods**: Motion Blur, Keystrokes, Zoom, FPS Counter, Toggle Sprint, and more
+- **Plugin System**: Add community plugins or create your own using JavaScript/TypeScript
+- **Customization**: Accent colors, module positions, keybinds, and font settings
+- **[Launcher](https://github.com/LatiteClient/Launcher)**: Opens Minecraft when needed and injects Latite automatically
 
-## Functional Windows Settings Launcher
+## Installation
 
-File: `src/LauncherWin32.cpp`
+### Recommended Method
 
-- Native Windows desktop settings window built with Win32 controls (no additional UI framework).
-- Reads and writes the existing validated NexAura settings file at `%APPDATA%\\NexAura\\settings.ini` (falls back to a local config path if APPDATA is unavailable).
-- Provides working controls for HUD enabled, FPS-counter preference, low-effects preference, animation preference, pack auto-apply preference, and FPS cap.\n- Includes a native folder picker and resource-pack scan report using the existing scanner; it lists discovered .mcpack/.mcaddon/.mcworld/.zip files and manifest folders without installing or altering them.\n- Uses ordinary Win32 controls and performs no game rendering or GPU-heavy animation; launcher resource use is expected to be light, but no formal GPU/RAM benchmark has yet been run.
-- Save validates FPS cap to 30–240 and persists using the existing settings module.
-- Reset Defaults restores values in the window; user can click Save to persist them.
-- CMake builds this target on Windows as `NexAuraLauncher.exe`.
+1. Download the [Latite Client Launcher](https://github.com/LatiteClient/Launcher/releases/latest/download/Latite.Client.Launcher_x64-setup.exe)
+2. Run the installer.
+3. Open **Latite Client Launcher**.
+4. Press **Launch** to start Minecraft and inject Latite.
 
-**Scope note:** This launcher edits client preferences only. It does not inject into Minecraft or apply these settings to the running game yet.
+### Alternative Options
 
-## Resource Pack Discovery
+- [DLL Download](https://github.com/LatiteClient/Latite/releases/latest/download/Latite.dll) (for using Latite with other Injector's)
+- **Jiayi Launcher Import**:  
+  Use this command (Win + R) to import Latite in Jiayi Launcher:
+  ```bash
+  jiayi://addmod/https://github.com/LatiteClient/Latite/releases/latest/download/Latite.dll
+  ```
 
-Files: `include/NexAura/ResourcePackScanner.hpp`, `src/ResourcePackScanner.cpp`, `tests/ResourcePackScannerTests.cpp`
+[Watch Installation Tutorial](https://youtu.be/h3v849ayuZY)
 
-- Scans a user-selected folder for `.mcpack`, `.mcaddon`, `.mcworld`, and `.zip` packages.
-- Detects unpacked pack folders by checking for a `manifest.json`.
-- Returns sorted pack entries with filename/folder display labels and packaged-vs-folder metadata.
-- Includes a unit test using temporary test files.
-- Safe discovery only: it does not extract packages, install packs, or change Minecraft files.
+## Plugins
 
-## Implemented modules
+Enhance your experience with community-made plugins:
 
-### 1. Client Core / Feature Registry
-Files: `include/NexAura/ClientCore.hpp`, `src/ClientCore.cpp`
-
-- Registers feature entries with stable IDs, labels, and enabled states.
-- Provides `setEnabled(id, enabled)` with unknown-ID rejection.
-- Exposes registered features and a basic status message.
-- Current registered entries: Custom HUD, FPS Counter, Resource Pack Manager, Visual Theme, Diagnostics.
-- These are currently core feature flags/registry entries; they do not yet control a live Bedrock game.
-
-### 2. Settings Module
-Files: `include/NexAura/Settings.hpp`, `src/Settings.cpp`, `tests/SettingsTests.cpp`
-
-- Typed settings schema with default values.
-- Boolean, bounded integer, and string settings with validation.
-- Save/load settings to a simple INI-style `key=value` file.
-- Ignores unknown config keys and rejects malformed/out-of-range values.
-- Reset to defaults and query current settings.
-- Writes through a temporary file before replacing the target config.
-
-Current setting keys:
-| Key | Type | Default |
-|---|---|---|
-| `hud.enabled` | Boolean | `true` |
-| `hud.fps_counter` | Boolean | `true` |
-| `visuals.low_effects` | Boolean | `true` |
-| `visuals.custom_theme` | String | `NexAuraDark` |
-| `performance.target_fps` | Integer (30–240) | `60` |
-| `performance.animations` | Boolean | `false` |
-| `packs.auto_apply` | Boolean | `false` |
-
-### 3. 91-Entry Module Catalog and Controller
-Files: `include/NexAura/ModuleSystem.hpp`, `src/ModuleSystem.cpp`, `tests/ModuleSystemTests.cpp`
-
-The catalog contains 91 searchable entries spanning HUD, visuals, performance, resources, controls, UI, launcher, tools, privacy, updates, networking, profiles, and accessibility. The Java Server Bridge entry is compatibility guidance only; actual protocol translation is not implemented.
-
-Controller capabilities:
-- Search by module ID, name, category, or description (case-insensitive).
-- Find a module by ID and inspect metadata/enabled state.
-- Enable, disable, or toggle module state; unknown IDs are rejected.
-- Count enabled modules, list categories, and reset states to defaults.
-- Unit tests cover catalog count, lookup, toggling, search, categories, and reset.
-
-**Implementation scope:** These entries are functional catalog/state controls, not live game hooks. A preference does not imply the underlying in-game effect has been connected.
-
-### 4. Diagnostics Stub
-File: `src/Diagnostics.cpp`
-
-- Lightweight core status summary.
-- Process detection, crash logs, and live-game diagnostics remain pending.
-
-### 5. Console Demo
-File: `src/main.cpp`
-
-- Runs the core registry and prints feature list/status.
-- This is a command-line demo, not the in-game menu.
-
-## Build on Windows
-
-Requirements:
-- CMake 3.20+
-- Visual Studio 2022 with the **Desktop development with C++** workload
-
-From the repository root in PowerShell:
-
-```powershell
-cmake -S . -B build
-cmake --build build --config Release
-ctest --test-dir build -C Release --output-on-failure
-.\\build\\Release\\NexAuraDemo.exe
-.\\build\\Release\\NexAuraSetup.exe
-.\\build\\Release\\NexAuraLauncher.exe
+```console
+.plugin install [plugin-name]
+.plugin load [plugin-name]
 ```
 
-The CMake project includes core, settings, module-system, and resource-pack-scanner test executables. GitHub Actions workflow `.github/workflows/windows-ci.yml` configures, builds, and runs tests on Windows for pushes, pull requests, and manual dispatch.
+- [Available Plugins](https://latite.net/plugins/)
+- [Plugin Documentation](https://latitescripting.github.io)
+- [Plugin Repository](https://github.com/LatiteScripting/Scripts)
 
-## Third-party projects and licenses
+## Building
 
-- [Latite Client](https://github.com/LatiteClient/Latite) — GPL-3.0; pinned as a Git submodule at `third_party/Latite`.
-- [Flarial DLL OSS](https://github.com/flarialmc/dll-oss) — AGPL-3.0 reference project; not currently imported as source.
+### Prerequisites
 
-When cloning, initialize the Latite submodule with:
+Install the following before cloning the repository:
+
+- [Git](https://git-scm.com/download/win)
+- [Visual Studio 2026 or Build Tools for Visual Studio 2026](https://visualstudio.microsoft.com/downloads/) with the **Desktop development with C++** workload. Make sure the MSVC x64/x86 build tools, a Windows SDK, CMake, and Ninja are selected in the Visual Studio Installer.
+- [MinGW-w64](https://www.mingw-w64.org/). Latite uses MinGW's `ld.exe` to embed the files in `assets/` into the DLL. MinGW's `bin` directory, such as `C:\Program Files\mingw64\bin`, must be in your system's PATH.
+- `clang-format`. Install it through Visual Studio, LLVM, or another package manager, then make sure `clang-format` is available in your PATH.
+
+### Build From the Command Line
+
+1. Open **x64 Native Tools Command Prompt for VS 2026** or **Developer PowerShell for VS 2026**. A normal terminal will only work if the MSVC developer environment has already been initialized.
+2. Confirm that the required tools are available:
 
 ```powershell
-git submodule update --init --recursive
+cl
+cmake --version
+ninja --version
+ld
 ```
 
-Preserve upstream copyright, attribution, license notices, and applicable source-distribution obligations for any adapted or combined code.
+Example output:
+```powershell
+PS C:\Users\Plextora\source\repos\Latite> cl
+Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35222 for x64
+Copyright (C) Microsoft Corporation.  All rights reserved.
 
-## Roadmap
+usage: cl [ option... ] filename... [ /link linkoption... ]
+PS C:\Users\Plextora\source\repos\Latite> cmake --version
+cmake version 4.2.1
 
-- [x] C++20 core and feature registry
-- [x] Typed settings, validation, persistence, and unit tests
-- [x] Basic diagnostics summary
-- [x] Native Windows settings launcher (preferences persist locally)
-- [x] Setup wizard with install and Minecraft folder selection
-- [x] Resource pack file/folder discovery utility and unit test
-- [ ] Resource pack preview and actual safe apply workflow
-- [ ] Settings UI and visual theme engine inside Minecraft
-- [ ] HUD layout/rendering module
-- [ ] Windows launcher and Bedrock installation/version detection
-- [ ] Runtime adapter and compatibility checks
-- [ ] Performance options with repeatable benchmarks on low-end hardware
-- [ ] Crash/log diagnostics and plugin/module interface
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+PS C:\Users\Plextora\source\repos\Latite> ninja --version
+1.13.2
+PS C:\Users\Plextora\source\repos\Latite> ld
+C:\Program Files\mingw64\bin\ld.exe: no input files
+```
 
-No anti-cheat bypass or unfair multiplayer cheat features are intended. Performance gains must be measured; FPS improvements are not guaranteed until tested against a real game runtime and target hardware.
+3. Clone Latite and enter the repository:
+
+```powershell
+git clone git@github.com:LatiteClient/Latite.git
+cd Latite
+```
+
+4. Configure and build the Release preset:
+
+```powershell
+cmake --preset x64-release
+cmake --build out/build/x64-release
+```
+
+The first configure may take a few minutes while CMake downloads dependencies. The completed DLL should be in:
+
+```text
+out/build/x64-release/Latite.dll
+```
+
+After changing source files, only the `cmake --build` command normally needs to be run again. CMake automatically regenerates the project when its build files change.
+
+### Other Build Configurations
+
+Replace `x64-release` in both commands and the output path with one of these
+presets:
+
+| Preset               | Output                                      | Purpose                                                                    |
+| -------------------- | ------------------------------------------- | -------------------------------------------------------------------------- |
+| `x64-debug`          | `LatiteDebug.dll` and `LatiteDebug.pdb`     | Development build with minimal optimization and full debugging information |
+| `x64-release`        | `Latite.dll`                                | Optimized build intended for normal use                                    |
+| `x64-relwithdebinfo` | `Latite.dll` and `Latite.pdb`               | Optimized build with debugging information                                 |
+| `x64-nightly`        | `LatiteNightly.dll` and `LatiteNightly.pdb` | Experimental configuration used by the nightly workflow                    |
+
+For example, to create a Debug build:
+
+```powershell
+cmake --preset x64-debug
+cmake --build out/build/x64-debug
+```
+
+## Contributing
+
+We welcome people to contribute code via making a PR (Pull Request) to the Client or [Launcher](https://github.com/LatiteClient/Launcher). Just make sure to ping us in our [Discord Server](https://discord.gg/GpV3w5tyBs) if we don't get to reviewing your PR in a timely manner :)
+
+### Formatting
+
+Latite uses `clang-format` for C++ formatting. Run formatting commands from the repository root so `clang-format` can find `.clang-format`.
+
+All commits should be formatted using `clang-format`. Therefore, it's highly recommended to install the repository Git hook that checks staged C++ files before committing:
+
+```powershell
+git config core.hooksPath tools/hooks
+```
+#### Useful clang-format commands:
+
+Format one file:
+
+```powershell
+clang-format -i src\client\Latite.h
+```
+
+Format all Latite source files:
+
+```powershell
+Get-ChildItem src -Recurse -Include *.h,*.hpp,*.cpp,*.cxx,*.cc |
+    ForEach-Object { clang-format -i $_.FullName }
+```
+
+Or from Git Bash:
+
+```bash
+find src -type f \( -name '*.h' -o -name '*.hpp' -o -name '*.cpp' -o -name '*.cxx' -o -name '*.cc' \) -print0 |
+    xargs -0 clang-format -i
+```
+
+Check formatting without modifying files:
+
+```powershell
+Get-ChildItem src -Recurse -Include *.h,*.hpp,*.cpp,*.cxx,*.cc |
+    ForEach-Object { clang-format --dry-run --Werror $_.FullName }
+```
+
+Or from Git Bash:
+
+```bash
+find src -type f \( -name '*.h' -o -name '*.hpp' -o -name '*.cpp' -o -name '*.cxx' -o -name '*.cc' \) -print0 |
+    xargs -0 clang-format --dry-run --Werror
+```
+
+## FAQ
+
+<details>
+<summary>Why is it flagged as a virus?</summary>
+This is a false positive due to DLL injection techniques. Latite is completely safe. <a href="https://latite.net/#faq">Learn more</a>
+</details>
+
+<details>
+<summary>Can I use this on mobile?</summary>
+<strong>No.</strong> Check out our Android project <a href="https://atlasclient.net">Atlas Client</a> instead.
+</details>
+
+[View Full FAQ](https://latite.net/#faq)
+
+## Community
+
+- [Discord Server](https://discord.gg/GpV3w5tyBs)
+- [Twitter](https://twitter.com/LatiteClient)
+- [YouTube](https://youtube.com/@LatiteClientMC)
+
+> **Note: These are the only official social medias Latite Client has. If an entity is claiming to be Latite Client and does not have the same socials as the ones listed above, they are impersonating us.**
+
+## License
+
+By using Latite Client, you agree to our [License Terms](https://raw.githubusercontent.com/LatiteClient/Latite/refs/heads/master/LICENSE).
+
+---
+
+**Disclaimer**: Latite Client is not affiliated with Mojang or Microsoft in any way, shape, or form. Use at your own risk on multiplayer servers.
